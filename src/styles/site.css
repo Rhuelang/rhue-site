@@ -207,6 +207,11 @@ pre.shiki .line:empty::before { content: " "; }
 /* rows still light up on hover, over the column tint */
 .bench-table .aa-table tbody tr:hover td:nth-child(n+3) { background-image: linear-gradient(#8080801f, #8080801f); }
 .bench-ratio { font-size: 11px; color: var(--text-subtle); margin-left: 6px; }
+/* green when that engine took less time than rhue, red when it took more */
+[data-theme="dark"] { --ratio-better: #86e0ad; --ratio-worse: #ff9b94; }
+[data-theme="light"] { --ratio-better: #2e8a57; --ratio-worse: #c2453c; }
+.bench-ratio.is-better { color: var(--ratio-better); }
+.bench-ratio.is-worse { color: var(--ratio-worse); }
 
 .legend { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .dot { width: 8px; height: 8px; border-radius: 9999px; display: inline-block; }

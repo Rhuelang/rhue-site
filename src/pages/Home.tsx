@@ -166,8 +166,8 @@ export default function Home() {
                   { key: "name", label: "Script", render: (r) => <span class="mono" style={{ color: "var(--text-strong)" }}>{r.name}</span> },
                   { key: "stresses", label: "Stresses", render: (r) => <span class="muted">{r.stresses}</span> },
                   { key: "rhue", label: "Rhue ms", numeric: true, render: (r) => <span class="bench-rhue">{ms(r.rhue)}</span> },
-                  { key: "luau", label: "Luau ms", numeric: true, render: (r) => <>{ms(r.luau)}<span class="bench-ratio">{ratio(r.rhue, r.luau)}</span></> },
-                  { key: "rhai", label: "Rhai ms", numeric: true, render: (r) => <>{ms(r.rhai)}<span class="bench-ratio">{ratio(r.rhue, r.rhai)}</span></> },
+                  { key: "luau", label: "Luau ms", numeric: true, render: (r) => <>{ms(r.luau)}<span class="bench-ratio" classList={{ "is-better": r.luau !== null && r.luau < r.rhue, "is-worse": r.luau !== null && r.luau > r.rhue }}>{ratio(r.rhue, r.luau)}</span></> },
+                  { key: "rhai", label: "Rhai ms", numeric: true, render: (r) => <>{ms(r.rhai)}<span class="bench-ratio" classList={{ "is-better": r.rhai !== null && r.rhai < r.rhue, "is-worse": r.rhai !== null && r.rhai > r.rhue }}>{ratio(r.rhue, r.rhai)}</span></> },
                 ]}
               />
             </div>
