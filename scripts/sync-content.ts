@@ -127,8 +127,10 @@ if (index) {
 await take("bench/results.json", join(CONTENT, "bench.json"));
 
 const logo = await take("assets/Logo.svg", join(BRAND, "logo.svg"));
-const icon = await take("assets/Icon.svg", join(BRAND, "icon.svg"));
-if (icon) put(join(ROOT, "public", "favicon.svg"), icon);
+await take("assets/Icon.svg", join(BRAND, "icon.svg"));
+// the favicon is the file icon, the gear with the dot, so it reads at 16px
+const fileIcon = await take("assets/FileIcon.svg", join(BRAND, "file-icon.svg"));
+if (fileIcon) put(join(ROOT, "public", "favicon.svg"), fileIcon);
 void logo;
 
 // version from the workspace Cargo.toml, commit for the footer

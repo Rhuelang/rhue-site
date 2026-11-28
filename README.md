@@ -43,7 +43,7 @@ Pretty much everything on the site that isn't layout lives in the rhue repo:
 - **Changelog** comes from `changelog/index.json` and one markdown file per entry. Until that folder exists it splits `CHANGELOG.md` on its milestone headings instead.
 - **What's next** comes from `changelog/next.json`.
 - **The benchmark table** comes from `bench/results.json`.
-- **The logo, favicon and version** come from `assets/` and `Cargo.toml`.
+- **The logo, favicon and version** come from `assets/` (the favicon is `FileIcon.svg`) and `Cargo.toml`.
 
 All of it gets turned into HTML at build time (`scripts/content.ts`, marked plus shiki for the code), so the browser never sees markdown. If something's malformed the build fails and tells you which file and why.
 
