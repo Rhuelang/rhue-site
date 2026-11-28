@@ -1,5 +1,9 @@
 --!strict
-type Item = { name: string, price: number, tags: {string}? }
+type Item = {
+    name: string,
+    price: number,
+    tags: {string}?,
+}
 
 local function total(items: {Item}): number
     local sum = 0
@@ -10,7 +14,8 @@ local function total(items: {Item}): number
 end
 
 local function firstTag(item: Item): string
-    if not item.tags then   -- skip this and it's "could be nil"
+    -- skip this check and it's "could be nil"
+    if not item.tags then
         return "untagged"
     end
     return item.tags[1]

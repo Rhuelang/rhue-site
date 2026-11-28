@@ -1,5 +1,7 @@
-engine.register("ask", |question: String| -> Result<String, ScriptError> {
-    Err(ScriptError::yield_with(vec![Value::from(question)])) // pause here
+type Reply = Result<String, ScriptError>;
+engine.register("ask", |q: String| -> Reply {
+    // pause the script, the host gets the question
+    Err(ScriptError::yield_with(vec![q.into()]))
 });
 
 let mut dialog = engine.spawn("npc.rhue", r#"
@@ -8,5 +10,5 @@ let mut dialog = engine.spawn("npc.rhue", r#"
 "#)?;
 
 // dialog.state() == Suspended(["What's your name?"])
-engine.resume(&mut dialog, vec![Value::from("Aalto")])?;
-// dialog.state() == Finished(["Nice to meet you, Aalto"])
+engine.resume(&mut dialog, vec!["Aalto".into()])?;
+// Finished(["Nice to meet you, Aalto"]) now
