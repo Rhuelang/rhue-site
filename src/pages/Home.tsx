@@ -148,12 +148,12 @@ export default function Home() {
               </p>
               <p class="muted" style={{ margin: 0, "font-size": "12px" }}>Measured at {b().measured}. {b().note}</p>
               <div class="legend">
-                <Pill><span class="dot" style={{ background: "var(--brand)" }} />Rhue</Pill>
-                <Pill><span class="dot" style={{ background: "var(--accent)" }} />Luau</Pill>
-                <Pill><span class="dot" style={{ background: "var(--gold)" }} />Rhai</Pill>
+                <Pill><span class="dot" style={{ background: "var(--engine-rhue)" }} />Rhue</Pill>
+                <Pill><span class="dot" style={{ background: "var(--engine-luau)" }} />Luau</Pill>
+                <Pill><span class="dot" style={{ background: "var(--engine-rhai)" }} />Rhai</Pill>
               </div>
             </div>
-            <div class="table-scroll aa-scroll" style={{ "overflow-x": "auto" }} tabindex="0" aria-label="Benchmark results">
+            <div class="table-scroll bench-table aa-scroll" style={{ "overflow-x": "auto" }} tabindex="0" aria-label="Benchmark results">
               <Table
                 rowKey={(r) => r.name}
                 rows={b().rows}
