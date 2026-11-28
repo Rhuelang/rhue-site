@@ -41,7 +41,7 @@ export default function Design() {
             )}</For>
           </ButtonGroup>
           <a class="aa-sl aa-btn aa-btn-ghost aa-btn-s" href={`${REPO_URL}/blob/main/docs/DESIGN.md`} rel="noopener">
-            <span class="aa-icon" aria-hidden="true">open_in_new</span>Source
+            Source
           </a>
         </div>
         <Show when={d.decisions > 0}>

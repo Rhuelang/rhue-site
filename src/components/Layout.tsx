@@ -9,11 +9,11 @@ export const CRATES_URL = "https://crates.io/crates/rhue";
 export const DOCS_URL = "https://docs.rs/rhue";
 
 const PAGES = [
-  { href: "/", label: "Home", icon: "home", end: true },
-  { href: "/learn", label: "Learn", icon: "school" },
-  { href: "/design", label: "Design notes", icon: "architecture" },
-  { href: "/changelog", label: "Changelog", icon: "history" },
-  { href: "/playground", label: "Playground", icon: "play_arrow" },
+  { href: "/", label: "Home", end: true },
+  { href: "/learn", label: "Learn" },
+  { href: "/design", label: "Design notes" },
+  { href: "/changelog", label: "Changelog" },
+  { href: "/playground", label: "Playground" },
 ];
 
 export function SiteHeader() {
@@ -65,16 +65,15 @@ export function SiteHeader() {
         <p class="aa-drawer-h">Pages</p>
         <For each={PAGES}>{(p) => (
           <A href={p.href} end={p.end} class="aa-drawer-item" activeClass="is-active">
-            <span class="aa-icon" aria-hidden="true">{p.icon}</span><span class="l">{p.label}</span>
+            <span class="l">{p.label}</span>
           </A>
         )}</For>
         <p class="aa-drawer-h">Project</p>
-        <a class="aa-drawer-item" href={REPO_URL} rel="noopener"><span class="aa-icon" aria-hidden="true">code</span><span class="l">GitHub</span></a>
-        <a class="aa-drawer-item" href={CRATES_URL} rel="noopener"><span class="aa-icon" aria-hidden="true">package_2</span><span class="l">Crates.io</span></a>
-        <a class="aa-drawer-item" href={DOCS_URL} rel="noopener"><span class="aa-icon" aria-hidden="true">menu_book</span><span class="l">Docs.rs</span></a>
+        <a class="aa-drawer-item" href={REPO_URL} rel="noopener"><span class="l">GitHub</span></a>
+        <a class="aa-drawer-item" href={CRATES_URL} rel="noopener"><span class="l">Crates.io</span></a>
+        <a class="aa-drawer-item" href={DOCS_URL} rel="noopener"><span class="l">Docs.rs</span></a>
         <div class="site-menu-foot">
           <button type="button" class="aa-drawer-item" onClick={toggleTheme}>
-            <span class="aa-icon" aria-hidden="true">{theme() === "dark" ? "light_mode" : "dark_mode"}</span>
             <span class="l">{theme() === "dark" ? "Light theme" : "Dark theme"}</span>
           </button>
         </div>

@@ -15,22 +15,22 @@ const INSTALL = {
 type InstallWay = keyof typeof INSTALL;
 
 const FEATURES = [
-  { icon: "code", title: "Luau syntax", body: "String interpolation, metatables and setmetatable classes, tail calls, coroutines, generic for with __iter, vectors." },
-  { icon: "verified", title: "Gradual types", body: "--!strict and --!nonstrict, generics and type packs, narrowing, flow typing, read-only and write-only properties. Checked when it compiles, never at runtime." },
-  { icon: "library_books", title: "Standard library", body: "table, string with Lua patterns, math, utf8, bit32, buffer, vector, debug, frozen tables, and an os that can't reach outside the sandbox." },
-  { icon: "integration_instructions", title: "Embedding", body: "Typed register, #[derive(UserData)], calling scripts from Rust, natives that pause scripts, separate environments for plugins, serde, instruction and memory limits." },
-  { icon: "schedule", title: "Async", body: "Register async Rust functions and scripts just sit there until they're done. eval_async, task.wait on real time, and you can stop a script from any thread." },
-  { icon: "package_2", title: "Modules and chunks", body: "require with typed modules from the host, plus saved bytecode that has to get past a verifier before it runs." },
-  { icon: "terminal", title: "Tooling", body: "The rhue CLI with a REPL, test runner and formatter, a language server and a debug adapter." },
-  { icon: "speed", title: "Speed", body: "Register bytecode, inline caches, table templates, fast paths for builtins. No unsafe anywhere in the crates either." },
+  { title: "Luau syntax", body: "String interpolation, metatables and setmetatable classes, tail calls, coroutines, generic for with __iter, vectors." },
+  { title: "Gradual types", body: "--!strict and --!nonstrict, generics and type packs, narrowing, flow typing, read-only and write-only properties. Checked when it compiles, never at runtime." },
+  { title: "Standard library", body: "table, string with Lua patterns, math, utf8, bit32, buffer, vector, debug, frozen tables, and an os that can't reach outside the sandbox." },
+  { title: "Embedding", body: "Typed register, #[derive(UserData)], calling scripts from Rust, natives that pause scripts, separate environments for plugins, serde, instruction and memory limits." },
+  { title: "Async", body: "Register async Rust functions and scripts just sit there until they're done. eval_async, task.wait on real time, and you can stop a script from any thread." },
+  { title: "Modules and chunks", body: "require with typed modules from the host, plus saved bytecode that has to get past a verifier before it runs." },
+  { title: "Tooling", body: "The rhue CLI with a REPL, test runner and formatter, a language server and a debug adapter." },
+  { title: "Speed", body: "Register bytecode, inline caches, table templates, fast paths for builtins. No unsafe anywhere in the crates either." },
 ];
 
 const TOOLS = [
-  { icon: "terminal", name: "rhue", what: "Runs files, -e snippets and compiled chunks. On its own it's a REPL, and locals stick around between entries.", cmd: "cargo install rhue-cli" },
-  { icon: "science", name: "rhue test", what: "Finds *_test.rhue files and runs each in a fresh engine, with typed expect() matchers.", cmd: "rhue test --filter cart" },
-  { icon: "format_align_left", name: "rhue fmt", what: "Keeps your line breaks and comments. If it would change your program it refuses instead.", cmd: "rhue fmt --check src/*.rhue" },
-  { icon: "lightbulb", name: "rhue-lsp", what: "Diagnostics as you type, hover, inlay hints, quick fixes, rename, definitions and references across modules.", cmd: "cargo install rhue-lsp" },
-  { icon: "bug_report", name: "rhue-dap", what: "Breakpoints with conditions, hit counts and logpoints, stepping, watch expressions, expandable tables.", cmd: "cargo install rhue-dap" },
+  { name: "rhue", what: "Runs files, -e snippets and compiled chunks. On its own it's a REPL, and locals stick around between entries.", cmd: "cargo install rhue-cli" },
+  { name: "rhue test", what: "Finds *_test.rhue files and runs each in a fresh engine, with typed expect() matchers.", cmd: "rhue test --filter cart" },
+  { name: "rhue fmt", what: "Keeps your line breaks and comments. If it would change your program it refuses instead.", cmd: "rhue fmt --check src/*.rhue" },
+  { name: "rhue-lsp", what: "Diagnostics as you type, hover, inlay hints, quick fixes, rename, definitions and references across modules.", cmd: "cargo install rhue-lsp" },
+  { name: "rhue-dap", what: "Breakpoints with conditions, hit counts and logpoints, stepping, watch expressions, expandable tables.", cmd: "cargo install rhue-dap" },
 ];
 
 const SECTIONS = [
@@ -86,15 +86,15 @@ export default function Home() {
               and compiles to register bytecode run by a VM. Nothing gets tree-walked.
             </p>
             <div class="hero-actions">
-              <LinkButton href="#quick-start" variant="primary" size="l" icon="bolt" onClick={(e) => { if (glideToId("quick-start")) e.preventDefault(); }}>Get started</LinkButton>
-              <LinkButton href="/learn" size="l" icon="school">Learn</LinkButton>
+              <LinkButton href="#quick-start" variant="primary" size="l" onClick={(e) => { if (glideToId("quick-start")) e.preventDefault(); }}>Get started</LinkButton>
+              <LinkButton href="/learn" size="l">Learn</LinkButton>
               <LinkButton href="/design" variant="ghost" size="l">Design notes</LinkButton>
             </div>
             {/* where the code and the crate live, kept apart from the site's own pages */}
             <ButtonGroup variant="connected" label="Project links" class="hero-links">
-              <LinkButton href={REPO_URL} external size="m" icon="code">GitHub</LinkButton>
-              <LinkButton href={CRATES_URL} external size="m" icon="package_2">Crates.io</LinkButton>
-              <LinkButton href={DOCS_URL} external size="m" icon="menu_book">Docs.rs</LinkButton>
+              <LinkButton href={REPO_URL} external size="m">GitHub</LinkButton>
+              <LinkButton href={CRATES_URL} external size="m">Crates.io</LinkButton>
+              <LinkButton href={DOCS_URL} external size="m">Docs.rs</LinkButton>
             </ButtonGroup>
             <div id="quick-start" class="copyline">
               <SegmentedButton
@@ -130,15 +130,14 @@ export default function Home() {
               the rest is about getting it into your Rust app without a fight.
             </p>
           </div>
-          <div class="grid">
+          <dl class="list">
             <For each={FEATURES}>{(f) => (
-              <div class="card tile">
-                <span class="tile-icon"><span class="aa-icon" aria-hidden="true">{f.icon}</span></span>
-                <h3>{f.title}</h3>
-                <p>{f.body}</p>
+              <div class="list-row">
+                <dt>{f.title}</dt>
+                <dd>{f.body}</dd>
               </div>
             )}</For>
-          </div>
+          </dl>
         </div>
       </section>
 
@@ -182,14 +181,13 @@ export default function Home() {
           <div class="wrap">
             <div class="section-head" style={{ "flex-direction": "row", "align-items": "flex-end", "justify-content": "space-between", "flex-wrap": "wrap", gap: "12px" }}>
               <h2 class="h-section">Lately</h2>
-              <LinkButton href="/changelog" variant="ghost" icon="history">Full changelog</LinkButton>
+              <LinkButton href="/changelog" variant="ghost">Full changelog</LinkButton>
             </div>
-            <div class="grid grid-wide">
+            <div class="list">
               <For each={recent}>{(e) => (
-                <A href={`/changelog/${e.slug}`} class="card tile">
-                  <span class="tile-tag">{e.tag}<Show when={e.date}><span class="muted"> · {e.date}</span></Show></span>
-                  <h3>{e.title}</h3>
-                  <p>{e.summary}</p>
+                <A href={`/changelog/${e.slug}`} class="list-row">
+                  <span class="list-tag">{e.tag}<Show when={e.date}><span class="muted"> · {e.date}</span></Show></span>
+                  <span class="list-body"><strong>{e.title}</strong>{e.summary}</span>
                 </A>
               )}</For>
             </div>
@@ -210,7 +208,7 @@ export default function Home() {
           <div class="card rows" style={{ overflow: "hidden" }}>
             <For each={TOOLS}>{(t) => (
               <div class="tool-row">
-                <span class="tool-name"><span class="aa-icon" aria-hidden="true">{t.icon}</span>{t.name}</span>
+                <span class="tool-name">{t.name}</span>
                 <span class="tool-what">{t.what}</span>
                 <code class="tool-cmd aa-scroll">{t.cmd}</code>
               </div>
@@ -224,12 +222,11 @@ export default function Home() {
         <div class="wrap">
           <h2 class="h-section">What's next</h2>
           <Show when={content.next.length} fallback={<p class="lead">Nothing planned on paper right now. Check the changelog for what just landed.</p>}>
-            <div class="grid grid-wide">
+            <div class="list">
               <For each={content.next}>{(n) => (
-                <div class="card tile">
-                  <Show when={n.tag}><span class="tile-tag">{n.tag}</span></Show>
-                  <h3>{n.title}</h3>
-                  <p innerHTML={n.body} />
+                <div class="list-row">
+                  <span class="list-tag">{n.tag}</span>
+                  <span class="list-body"><strong>{n.title}</strong><span innerHTML={n.body} /></span>
                 </div>
               )}</For>
             </div>

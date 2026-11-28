@@ -130,16 +130,16 @@ html.menu-open { overflow: hidden; }
 .section > .wrap { padding-top: 64px; padding-bottom: 64px; display: flex; flex-direction: column; gap: var(--space-8); }
 .section-head { display: flex; flex-direction: column; gap: var(--space-2); }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: var(--space-4); }
-.grid-wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-
-.tile { display: flex; flex-direction: column; gap: 10px; padding: 18px; }
-.tile h3 { margin: 0; font: 600 15px/20px var(--font-sans); color: var(--text-strong); }
-.tile p { margin: 0; font-size: 13px; line-height: 20px; color: var(--text-subtle); }
-.tile-icon { width: 32px; height: 32px; border-radius: var(--radius-lg); background: var(--brand-tint); color: var(--text-brand); display: flex; align-items: center; justify-content: center; }
-.tile-tag { font: 500 12px/16px var(--font-mono); color: var(--text-brand); }
-a.tile { text-decoration: none; color: inherit; transition: background-color 120ms ease-out; }
-a.tile:hover { background: var(--tint); color: inherit; }
+/* plain ruled lists instead of card grids: the name on the left, what it is on the right */
+.list { margin: 0; border-top: 1px solid var(--line); }
+.list-row { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: var(--space-2) var(--space-8); padding: 18px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: inherit; }
+.list dt, .list-row > strong { margin: 0; font: 600 16px/24px var(--font-sans); color: var(--text-strong); }
+.list dd, .list-body { margin: 0; font-size: 15px; line-height: 24px; color: var(--text-subtle); max-width: 640px; }
+.list-body strong { display: block; margin-bottom: 2px; font: 600 16px/24px var(--font-sans); color: var(--text-strong); }
+.list-tag { font: 500 13px/24px var(--font-mono); color: var(--text-brand); }
+a.list-row:hover strong { color: var(--text-brand); text-decoration: underline; text-underline-offset: 3px; }
+.list code { font-size: 0.88em; padding: 1px 5px; border-radius: var(--radius-sm); background: var(--fill); color: var(--text-strong); }
+@media (max-width: 640px) { .list-row { grid-template-columns: minmax(0, 1fr); } }
 
 /* ─ Hero ────────────────────────────────────────────────────────────────── */
 
@@ -307,9 +307,7 @@ pre.shiki .line:empty::before { content: " "; }
 .pager { display: flex; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--hairline); }
 
 .empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); padding: 96px var(--space-6); text-align: center; }
-.empty .tile-icon { width: 52px; height: 52px; border-radius: var(--radius-xl); }
-.empty .tile-icon .aa-icon { font-size: 26px; }
-.tile code, .lead code { font-size: 0.88em; padding: 1px 5px; border-radius: var(--radius-sm); background: var(--fill); color: var(--text-strong); }
+.lead code { font-size: 0.88em; padding: 1px 5px; border-radius: var(--radius-sm); background: var(--fill); color: var(--text-strong); }
 .md-mermaid-error { margin: 0 0 var(--space-2); text-align: left; font-size: 13px; color: var(--text-danger); }
 
 /* ─ Learn (docs layout, after luau.org) ─────────────────────────────────── */

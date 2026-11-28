@@ -91,7 +91,6 @@ export default function Learn() {
           fallback={
             <article class="docs-main">
               <div class="card empty">
-                <span class="tile-icon"><span class="aa-icon" aria-hidden="true">search_off</span></span>
                 <h2 style={{ margin: 0, "font-size": "16px" }}>No page called "{params.slug}"</h2>
                 <LinkButton href="/learn">Back to the start</LinkButton>
               </div>
@@ -108,7 +107,7 @@ export default function Learn() {
                 <Prose html={p().html} class="docs-prose" />
 
                 <a class="docs-edit" href={p().source.startsWith("http") ? p().source : `${REPO_URL}/blob/main/${p().source}`} rel="noopener">
-                  <span class="aa-icon" aria-hidden="true">edit</span>Edit page
+                  Edit page
                 </a>
                 <nav class="docs-pager" aria-label="Other pages">
                   <Show when={PAGES[index() - 1]} fallback={<span />}>

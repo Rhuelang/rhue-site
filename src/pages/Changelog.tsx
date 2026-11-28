@@ -29,7 +29,6 @@ export default function Changelog() {
         when={entries.length}
         fallback={
           <div class="card empty" style={{ margin: "24px 0 96px" }}>
-            <span class="tile-icon"><span class="aa-icon" aria-hidden="true">history</span></span>
             <h2 style={{ margin: 0, "font-size": "16px" }}>No changelogs yet</h2>
             <p class="muted" style={{ margin: 0 }}>Once the rhue repo has a changelog/ folder (or a CHANGELOG.md), it shows up here.</p>
           </div>
@@ -50,7 +49,6 @@ export default function Changelog() {
               when={entry()}
               fallback={
                 <div class="card empty">
-                  <span class="tile-icon"><span class="aa-icon" aria-hidden="true">search_off</span></span>
                   <h2 style={{ margin: 0, "font-size": "16px" }}>No release called "{params.slug}"</h2>
                   <LinkButton href="/changelog">Back to the latest</LinkButton>
                 </div>
