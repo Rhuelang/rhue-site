@@ -117,7 +117,8 @@
   --aalto-teal: #00e0c0;
   --aalto-gold: #ffb13e;
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Noto Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Momo Trust Display", "Noto Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-icon: "Material Symbols Outlined";
 

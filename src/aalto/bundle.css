@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Geist+Mono:wght@400..600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,300..500,0..1,0&display=block');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400..700&family=Momo+Trust+Display&family=Geist+Mono:wght@400..600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,300..500,0..1,0&display=block');
 
 /* Aalto · Cloudflare (Kumo) edition — component styles. Every colour, radius and space is a token from tokens.css. */
 body { margin: 0; font-family: var(--font-sans); font-size: 14px; line-height: 21px; letter-spacing: -0.01em; background: var(--canvas); color: var(--text-default); -webkit-font-smoothing: antialiased; }

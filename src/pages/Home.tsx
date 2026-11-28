@@ -126,7 +126,7 @@ export default function Home() {
           <div class="section-head">
             <h2 class="h-section">What's in it so far</h2>
             <p class="lead">
-              {content.changelog.entries.length || 25} milestones in. If you've written Luau you basically already know the language,
+              If you've written Luau you basically already know the language,
               the rest is about getting it into your Rust app without a fight.
             </p>
           </div>
