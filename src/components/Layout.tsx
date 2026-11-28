@@ -5,6 +5,8 @@ import { Button, IconButton } from "../aalto";
 import { theme, toggleTheme } from "../lib/site";
 
 export const REPO_URL = `https://github.com/${content.meta.repo}`;
+export const CRATES_URL = "https://crates.io/crates/rhue";
+export const DOCS_URL = "https://docs.rs/rhue";
 
 export function SiteHeader() {
   return (
@@ -26,9 +28,6 @@ export function SiteHeader() {
             label={theme() === "dark" ? "Switch to light theme" : "Switch to dark theme"}
             onClick={toggleTheme}
           />
-          <a class="aa-btn aa-btn-outline aa-btn-s aa-sl" href={REPO_URL} rel="noopener">
-            <span class="aa-icon" aria-hidden="true">code</span>GitHub
-          </a>
         </div>
       </div>
     </header>
@@ -51,6 +50,8 @@ export function SiteFooter() {
           <A href="/design">Design notes</A>
           <A href="/changelog">Changelog</A>
           <a href={REPO_URL} rel="noopener">GitHub</a>
+          <a href={CRATES_URL} rel="noopener">crates.io</a>
+          <a href={DOCS_URL} rel="noopener">docs.rs</a>
           <a href="https://github.com/rhuelang/rhue-site" rel="noopener">Site source</a>
         </nav>
       </div>

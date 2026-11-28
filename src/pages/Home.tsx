@@ -1,8 +1,8 @@
 import { createMemo, createSignal, For, onMount, Show } from "solid-js";
 import { A } from "@solidjs/router";
 import content from "virtual:rhue-content";
-import { IconButton, Pill, SegmentedButton, Table } from "../aalto";
-import { LinkButton, REPO_URL } from "../components/Layout";
+import { ButtonGroup, IconButton, Pill, SegmentedButton, Table } from "../aalto";
+import { CRATES_URL, DOCS_URL, LinkButton, REPO_URL } from "../components/Layout";
 import { SectionNav } from "../components/SectionNav";
 import { glideToId, useTitle } from "../lib/site";
 
@@ -87,9 +87,14 @@ export default function Home() {
             </p>
             <div class="hero-actions">
               <LinkButton href="#quick-start" variant="primary" size="l" icon="bolt" onClick={(e) => { if (glideToId("quick-start")) e.preventDefault(); }}>Get started</LinkButton>
-              <LinkButton href={REPO_URL} external size="l" icon="code">View on GitHub</LinkButton>
               <LinkButton href="/design" variant="ghost" size="l">Design notes</LinkButton>
             </div>
+            {/* where the code and the crate live, kept apart from the site's own pages */}
+            <ButtonGroup variant="connected" label="Project links" class="hero-links">
+              <LinkButton href={REPO_URL} external size="m" icon="code">GitHub</LinkButton>
+              <LinkButton href={CRATES_URL} external size="m" icon="package_2">Crates.io</LinkButton>
+              <LinkButton href={DOCS_URL} external size="m" icon="menu_book">Docs.rs</LinkButton>
+            </ButtonGroup>
             <div id="quick-start" class="copyline">
               <SegmentedButton
                 label="How to add it"

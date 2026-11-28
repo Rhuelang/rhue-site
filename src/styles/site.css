@@ -120,6 +120,7 @@ a.tile:hover { background: var(--tint); color: inherit; }
 .hero h1 span { color: var(--text-brand); }
 .hero .lead { font-size: 16px; line-height: 26px; max-width: 520px; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.hero-links .aa-btn { flex: 0 0 auto; }
 @media (max-width: 600px) { .hero h1 { font-size: 36px; line-height: 40px; } .hero { padding-top: 48px; } }
 
 .copyline { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 6px; }
