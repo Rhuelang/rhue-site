@@ -60,7 +60,6 @@ export function SiteHeader() {
       <div ref={panel} id="site-menu" class="site-menu aa-drawer is-modal" classList={{ "is-open": open() }}
         role="dialog" aria-modal="true" aria-label="Menu" inert={open() ? undefined : true}>
         <div class="site-menu-head">
-          <span class="brand"><img src="/brand/file-icon.svg" alt="" width="26" height="26" />Rhue</span>
           <IconButton icon="close" label="Close menu" onClick={close} />
         </div>
         <p class="aa-drawer-h">Pages</p>

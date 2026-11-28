@@ -93,8 +93,7 @@ code { font-family: var(--font-mono); }
 .site-menu-scrim.is-open { opacity: 1; pointer-events: auto; }
 .site-menu { position: fixed; top: 0; right: 0; bottom: 0; z-index: 100; width: min(300px, 86vw); height: 100dvh; overflow-y: auto; padding: var(--space-3); box-shadow: inset 1px 0 0 var(--line), var(--shadow-xl); transform: translateX(100%); visibility: hidden; transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 240ms; }
 .site-menu.is-open { transform: none; visibility: visible; transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s; }
-.site-menu-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px var(--space-2) var(--space-3); }
-.site-menu-head .brand img { width: 26px; height: 26px; }
+.site-menu-head { display: flex; justify-content: flex-end; padding: 2px 2px 0; }
 .site-menu a.aa-drawer-item { text-decoration: none; }
 .site-menu .aa-drawer-item.is-active { background: var(--brand-tint); color: var(--text-brand); }
 .site-menu .aa-drawer-item.is-active .aa-icon { color: var(--text-brand); }
