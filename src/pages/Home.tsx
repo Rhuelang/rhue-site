@@ -43,11 +43,11 @@ const SECTIONS = [
 
 const ms = (n: number | null) => (n === null ? "–" : n >= 100 ? String(Math.round(n)) : n.toFixed(1));
 
-// "2.6× faster" relative to rhue, from the other engine's point of view
+// "(-2.2x)" took that many times less time than rhue, "(+6.6x)" that many times more
 function ratio(rhue: number, other: number | null) {
   if (other === null) return "";
   const r = other < rhue ? rhue / other : other / rhue;
-  return `${r < 10 ? r.toFixed(1) : Math.round(r)}× ${other < rhue ? "faster" : "slower"}`;
+  return `(${other < rhue ? "-" : "+"}${r < 10 ? r.toFixed(1) : Math.round(r)}x)`;
 }
 
 export default function Home() {
