@@ -40,7 +40,7 @@ export function SiteHeader() {
     <header class="site-header">
       <div class="wrap">
         <A href="/" class="brand" end>
-          <img src="/brand/file-icon.svg" alt="" width="30" height="30" />
+          <img src="/brand/file-icon.svg" alt="" width="40" height="40" />
           Rhue
         </A>
         <nav class="site-nav" aria-label="Site">

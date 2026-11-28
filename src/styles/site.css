@@ -77,15 +77,18 @@ code { font-family: var(--font-mono); }
 /* ─ Header ──────────────────────────────────────────────────────────────── */
 
 .site-header { border-bottom: 1px solid var(--hairline); background: var(--elevated); }
-.site-header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); padding-top: var(--space-3); padding-bottom: var(--space-3); }
-.brand { display: flex; align-items: center; gap: var(--space-2); text-decoration: none; color: var(--text-strong); font: 600 16px/20px var(--font-sans); letter-spacing: -0.02em; }
-.brand img { width: 30px; height: 30px; display: block; }
+.site-header .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); padding-top: 18px; padding-bottom: 18px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-strong); font: 600 20px/24px var(--font-sans); letter-spacing: -0.02em; }
+.brand img { width: 40px; height: 40px; display: block; }
 .brand:hover { color: var(--text-strong); }
-.site-nav { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); flex-grow: 1; font-size: 13px; }
+.site-nav { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-6); flex-grow: 1; font-size: 15px; }
 .site-nav a { color: var(--text-subtle); text-decoration: none; font-weight: 500; }
 .site-nav a:hover { color: var(--text-strong); }
 .site-nav a.active { color: var(--text-brand); }
 .header-actions { display: flex; align-items: center; gap: var(--space-2); }
+/* the header's bigger now, so its buttons are too */
+.header-actions .aa-ibtn { width: 40px; height: 40px; }
+.header-actions .aa-ibtn .aa-icon { font-size: 22px; }
 
 /* side menu, phones only: slides in from the right over a scrim */
 .menu-btn { display: none; }
@@ -106,7 +109,9 @@ html.menu-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .site-menu, .site-menu.is-open, .site-menu-scrim { transition: none; } }
 
 @media (max-width: 720px) {
-  .site-header .wrap { flex-wrap: nowrap; justify-content: space-between; }
+  .site-header .wrap { flex-wrap: nowrap; justify-content: space-between; padding-top: 14px; padding-bottom: 14px; }
+  .brand { font-size: 18px; }
+  .brand img { width: 36px; height: 36px; }
   .site-nav, .theme-btn { display: none; }
   .menu-btn { display: inline-flex; }
 }
