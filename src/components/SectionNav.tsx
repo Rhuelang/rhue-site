@@ -1,5 +1,4 @@
 import { For } from "solid-js";
-import { IconButton } from "../aalto";
 import { glide, glideToId, useScrollSpy } from "../lib/site";
 
 export interface NavSection { id: string; label: string }
@@ -10,7 +9,9 @@ export function SectionNav(props: { sections: NavSection[] }) {
   return (
     <div class="snav" classList={{ "is-hidden": !past() }} aria-hidden={!past()}>
       <nav aria-label="Jump to section" class="aa-scroll">
-        <IconButton icon="arrow_upward" label="Back to top" onClick={() => glide(0)} />
+        <button type="button" class="aa-sl aa-seg-btn snav-top" aria-label="Back to top" title="Back to top" tabindex={past() ? 0 : -1} onClick={() => glide(0)}>
+          <span class="aa-icon" aria-hidden="true">arrow_upward</span>
+        </button>
         <span class="snav-sep" aria-hidden="true" />
         <For each={props.sections}>{(s) => (
           <a
