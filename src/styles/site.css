@@ -357,6 +357,16 @@ pre.shiki .line:empty::before { content: " "; }
 .docs-toc a { padding: 3px 0 3px 10px; border-left: 2px solid var(--hairline); color: var(--text-subtle); text-decoration: none; }
 .docs-toc a:hover { color: var(--text-strong); }
 .docs-toc a.active { border-left-color: var(--text-brand); color: var(--text-brand); font-weight: 500; }
+.docs-toc a.is-sub { padding-left: 22px; font-size: 12px; line-height: 16px; }
+
+/* design notes: the key decisions grouped under a heading per milestone, each one its own short block */
+.design-prose .md-decisions { display: flex; flex-direction: column; gap: var(--space-8); }
+.design-prose .md-group { display: flex; flex-direction: column; gap: var(--space-5); }
+.design-prose .md-group > h3 { margin: 0; padding-top: var(--space-5); border-top: 1px solid var(--hairline); font: 400 21px/28px var(--font-display); color: var(--text-strong); font-synthesis: none; scroll-margin-top: 24px; }
+.design-prose .md-decision { scroll-margin-top: 24px; display: flex; flex-direction: column; gap: 6px; }
+.design-prose .md-decision h4 { margin: 0; font: 600 16px/24px var(--font-sans); color: var(--text-strong); text-transform: none; letter-spacing: 0; }
+.design-prose .md-decision p { margin: 0; font-size: 15px; line-height: 26px; color: var(--text-default); }
+.design-prose .md-decision:target h4 { color: var(--text-brand); }
 
 /* back to top in the floating bar: a brand arrow, the same size as the section buttons (learn adds where you are) */
 .snav-top { gap: 6px; padding: 0 10px; min-width: 32px; justify-content: center; border: 0; cursor: pointer; font: 500 13px/18px var(--font-sans); color: var(--text-default); }

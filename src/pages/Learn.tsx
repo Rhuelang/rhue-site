@@ -1,10 +1,11 @@
-import { createEffect, createMemo, createSignal, For, on, onCleanup, Show } from "solid-js";
+import { createEffect, createMemo, For, on, Show } from "solid-js";
 import { A, Navigate, useLocation, useParams } from "@solidjs/router";
 import learn from "virtual:rhue-content/learn";
 import { LinkButton, REPO_URL } from "../components/Layout";
 import { Prose } from "../components/Prose";
 import { SectionNav } from "../components/SectionNav";
-import { glide, glideToId, useTitle } from "../lib/site";
+import { DocsGroup, DocsSide, DocsToc, useDocsSpy } from "../components/Docs";
+import { glideToId, useTitle } from "../lib/site";
 
 // laid out like luau.org: every page down the left in groups, the page in the
 // middle, "on this page" on the right, previous and next at the bottom
@@ -20,25 +21,7 @@ export default function Learn() {
   const page = () => PAGES[index()] as Page | undefined;
   useTitle(() => page()?.title ?? "Learn");
 
-  // the toc follows whichever section is under the top third of the window
-  const [current, setCurrent] = createSignal("overview");
-  // the back-to-top bar shows up once the title's mostly scrolled away
-  const [past, setPast] = createSignal(false);
-  const spy = () => {
-    const p = page();
-    if (!p) return;
-    let cur = "overview";
-    for (const t of p.toc) {
-      const el = document.getElementById(t.id);
-      if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.3) cur = t.id;
-    }
-    // too short to reach the line, the bottom of the page counts as the last one
-    if (p.toc.length && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) cur = p.toc[p.toc.length - 1].id;
-    setCurrent(cur);
-    setPast(window.scrollY > window.innerHeight * 0.6);
-  };
-  window.addEventListener("scroll", spy, { passive: true });
-  onCleanup(() => window.removeEventListener("scroll", spy));
+  const { current, past, spy } = useDocsSpy(() => page()?.toc ?? []);
 
   // new page: back to the top, or wherever the link's #hash points
   createEffect(on(() => params.slug, () => {
@@ -48,43 +31,32 @@ export default function Learn() {
     });
   }));
 
-  const [menuOpen, setMenuOpen] = createSignal(false);
-  createEffect(on(() => params.slug, () => setMenuOpen(false)));
-
   return (
     <Show when={params.slug} fallback={<Navigate href={`/learn/${PAGES[0].slug}`} />}>
       <div class="docs">
-        <aside class="docs-side" classList={{ "is-open": menuOpen() }}>
-          <button type="button" class="docs-menu aa-sl" aria-expanded={menuOpen()} onClick={() => setMenuOpen(!menuOpen())}>
-            <span class="aa-icon" aria-hidden="true">menu</span>
-            <span>{page()?.title ?? "Learn"}</span>
-            <span class="aa-icon docs-menu-chev" aria-hidden="true">expand_more</span>
-          </button>
-          <nav class="docs-nav aa-scroll" aria-label="Learn">
-            <For each={learn}>{(g) => (
-              <details class="docs-group" open>
-                <summary>{g.label}<span class="aa-icon" aria-hidden="true">expand_more</span></summary>
-                <For each={g.items}>{(item) => (
-                  <Show
-                    when={item.kind === "page" && item}
-                    fallback={(() => {
-                      const l = item as Link;
-                      return l.external
-                        ? <a class="docs-link" href={l.href} rel="noopener">{l.title}<span class="aa-icon" aria-hidden="true">open_in_new</span></a>
-                        : <A class="docs-link" href={l.href}>{l.title}</A>;
-                    })()}
-                  >
-                    {(p) => (
-                      <A class="docs-link" href={`/learn/${p().slug}`} classList={{ active: p().slug === params.slug }} aria-current={p().slug === params.slug ? "page" : undefined}>
-                        {p().title}
-                      </A>
-                    )}
-                  </Show>
-                )}</For>
-              </details>
-            )}</For>
-          </nav>
-        </aside>
+        <DocsSide label="Learn" title={page()?.title ?? "Learn"} closeOn={() => params.slug}>
+          <For each={learn}>{(g) => (
+            <DocsGroup label={g.label}>
+              <For each={g.items}>{(item) => (
+                <Show
+                  when={item.kind === "page" && item}
+                  fallback={(() => {
+                    const l = item as Link;
+                    return l.external
+                      ? <a class="docs-link" href={l.href} rel="noopener">{l.title}<span class="aa-icon" aria-hidden="true">open_in_new</span></a>
+                      : <A class="docs-link" href={l.href}>{l.title}</A>;
+                  })()}
+                >
+                  {(p) => (
+                    <A class="docs-link" href={`/learn/${p().slug}`} classList={{ active: p().slug === params.slug }} aria-current={p().slug === params.slug ? "page" : undefined}>
+                      {p().title}
+                    </A>
+                  )}
+                </Show>
+              )}</For>
+            </DocsGroup>
+          )}</For>
+        </DocsSide>
 
         <Show
           when={page()}
@@ -134,15 +106,7 @@ export default function Learn() {
                 <SectionNav compact shown={past} sections={[{ id: "overview", label: "Overview" }, ...p().toc.map((t) => ({ id: t.id, label: t.text }))]} />
               </Show>
 
-              <aside class="docs-toc" aria-label="On this page">
-                <Show when={p().toc.length}>
-                  <h2>On this page</h2>
-                  <a href="#overview" classList={{ active: current() === "overview" }} onClick={(e) => { e.preventDefault(); glide(0); }}>Overview</a>
-                  <For each={p().toc}>{(t) => (
-                    <a href={"#" + t.id} classList={{ active: current() === t.id }} onClick={(e) => { if (glideToId(t.id)) e.preventDefault(); }}>{t.text}</a>
-                  )}</For>
-                </Show>
-              </aside>
+              <DocsToc items={p().toc} current={current()} />
             </>
           )}
         </Show>

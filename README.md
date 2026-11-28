@@ -39,7 +39,7 @@ cargo install wasm-bindgen-cli --version 0.2.106 --locked
 
 Pretty much everything on the site that isn't layout lives in the rhue repo:
 
-- **Design notes** come from `docs/DESIGN.md`. Lists of `**Label.** text` turn into the entry cards with a filter, and ✅ lists turn into the milestone list.
+- **Design notes** come from `docs/DESIGN.md`, in the same layout as Learn. The key decisions list (`**Label (M5).** text`, or `(2.3)` for a version) gets split up by milestone, named after the ✅ milestone list, then by version, with a filter on top. A decision with neither in its label goes with the one before it.
 - **Changelog** comes from `changelog/index.json` and one markdown file per entry. Until that folder exists it splits `CHANGELOG.md` on its milestone headings instead.
 - **What's next** comes from `changelog/next.json`.
 - **The benchmark table** comes from `bench/results.json`.

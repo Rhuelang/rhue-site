@@ -172,9 +172,78 @@ const reqStr = (o: Record<string, unknown>, k: string, file: string) => {
 // ─ Design Notes ──────────────────────────────────────────────────────────────
 
 function loadDesign(md: Marked) {
-  const doc = loadDoc(md, read("DESIGN.md"), "Design notes");
-  const decisions = (doc.html.match(/class="md-def"/g) ?? []).length;
-  return { ...doc, decisions };
+  const src = read("DESIGN.md");
+  const doc = loadDoc(md, src, "Design notes");
+  const { html, groups, decisions } = groupDecisions(doc.html, milestoneNames(src));
+  return { ...doc, html, groups, decisions };
+}
+
+/** "5. ✅ Embedding API: typed `register`, …" → 5 → "Embedding API", for the decision group headings. */
+function milestoneNames(src: string) {
+  const names = new Map<number, string>();
+  for (const m of src.matchAll(/^(\d+)\.\s+(?:✅\s*)?(.+)$/gm)) {
+    let name = m[2].replace(/`/g, "").split(/:|, | \(/)[0].trim();
+    if (name.length > 40) name = name.slice(0, 40).replace(/\s+\S*$/, "") + "…";
+    names.set(Number(m[1]), name);
+  }
+  return names;
+}
+
+// the key decisions are one long "**Label (M5).** text" list in DESIGN.md. on the
+// page they read better as short sections under a heading per milestone, so each
+// one becomes its own block and they get grouped by the milestone in the label.
+// unlabelled ones stay with whatever came before them (the first few are M1 to M4)
+function groupDecisions(html: string, names: Map<number, string>) {
+  const list = /<ul class="md-defs">\n([\s\S]*?)<\/ul>/.exec(html);
+  if (!list) return { html, groups: [] as { id: string; text: string }[], decisions: 0 };
+
+  type Group = { id: string; text: string; items: string[] };
+  // labels say a milestone (M5) or, since 2.0, a version (2.3). groups go in the
+  // order they first show up, and M8 and M9 (interleaved in the doc) merge
+  const byKey = new Map<string, Group>();
+  let last = "";
+  let decisions = 0;
+  for (const li of list[1].matchAll(/<li class="md-def" id="([^"]+)">([\s\S]*?)<\/li>\n?/g)) {
+    const [, id, inner] = li;
+    const head = /^<p><strong>([\s\S]*?)<\/strong>\s*/.exec(inner);
+    if (!head) throw new ContentError("DESIGN.md", `key decision ${id} doesn't start with a **label**`);
+    const label = head[1];
+    const ms = /\(M(\d+)/.exec(label);
+    const ver = /\((\d+\.\d+)/.exec(label);
+    // "Re-entrant VM (M5)." → "Re-entrant VM", the group heading says which milestone
+    const title = label.replace(/\s*\((?:M\d+|\d+\.\d+)[^)]*\)/g, "").replace(/\.\s*$/, "").replace(/\s+:/, ":");
+    const body = "<p>" + inner.slice(head[0].length);
+    if (ms) last = `m${ms[1]}`;
+    else if (ver) last = `v${ver[1]}`;
+    const key = last || "m1-m4";
+    let g = byKey.get(key);
+    if (!g) {
+      const n = Number(key.slice(1));
+      g = key === "m1-m4" ? { id: key, text: "M1–M4 · Foundations", items: [] }
+        : key.startsWith("v") ? { id: key.replace(".", "-"), text: `Version ${key.slice(1)}`, items: [] }
+        : { id: key, text: `M${n}${names.has(n) ? " · " + names.get(n) : ""}`, items: [] };
+      byKey.set(key, g);
+    }
+    g.items.push(`<article class="md-decision" id="${id}"><h4>${title}</h4>\n${body}</article>\n`);
+    decisions++;
+  }
+  // milestones by number, then versions in order (the doc puts 2.0 after 3.0)
+  const rank = (k: string) => (k === "m1-m4" ? [0, 0] : k.startsWith("m") ? [0, Number(k.slice(1))] : [1, ...k.slice(1).split(".").map(Number)]);
+  const groups = [...byKey.entries()]
+    .sort(([a], [b]) => {
+      const ra = rank(a), rb = rank(b);
+      for (let i = 0; i < Math.max(ra.length, rb.length); i++) if ((ra[i] ?? 0) !== (rb[i] ?? 0)) return (ra[i] ?? 0) - (rb[i] ?? 0);
+      return 0;
+    })
+    .map(([, g]) => g);
+  const out = groups
+    .map((g) => `<section class="md-group"><h3 id="${g.id}"><a class="md-anchor" href="#${g.id}" aria-hidden="true" tabindex="-1">#</a>${escapeHtml(g.text)}</h3>\n${g.items.join("")}</section>\n`)
+    .join("");
+  return {
+    html: html.slice(0, list.index) + `<div class="md-decisions">\n${out}</div>` + html.slice(list.index + list[0].length),
+    groups: groups.map(({ id, text }) => ({ id, text })),
+    decisions,
+  };
 }
 
 /** A markdown page: its h1 and first paragraph pulled out for the page header, an h2 table of contents. */
