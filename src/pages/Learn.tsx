@@ -3,6 +3,7 @@ import { A, Navigate, useLocation, useParams } from "@solidjs/router";
 import learn from "virtual:rhue-content/learn";
 import { LinkButton, REPO_URL } from "../components/Layout";
 import { Prose } from "../components/Prose";
+import { SectionNav } from "../components/SectionNav";
 import { glide, glideToId, useTitle } from "../lib/site";
 
 // laid out like luau.org: every page down the left in groups, the page in the
@@ -129,17 +130,10 @@ export default function Learn() {
                 </nav>
               </article>
 
-              {/* the floating bar from the home page, here just a way back up */}
-              <div class="snav docs-top" classList={{ "is-hidden": !past() }} aria-hidden={!past()}>
-                <nav aria-label="Back to top">
-                  <button type="button" class="aa-sl aa-seg-btn snav-top" aria-label="Back to top" title="Back to top" tabindex={past() ? 0 : -1} onClick={() => glide(0)}>
-                    <span class="aa-icon" aria-hidden="true">arrow_upward</span>
-                    <Show when={current() !== "overview" && p().toc.find((t) => t.id === current())}>
-                      {(t) => <><span class="snav-sep" aria-hidden="true" /><span class="snav-here">{t().text}</span></>}
-                    </Show>
-                  </button>
-                </nav>
-              </div>
+              {/* the floating bar from the home page: back to top and where you are, a strip on phones */}
+              <Show when={p().slug} keyed>
+                <SectionNav compact shown={past} sections={[{ id: "overview", label: "Overview" }, ...p().toc.map((t) => ({ id: t.id, label: t.text }))]} />
+              </Show>
 
               <aside class="docs-toc" aria-label="On this page">
                 <Show when={p().toc.length}>

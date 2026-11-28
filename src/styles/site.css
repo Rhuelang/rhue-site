@@ -219,14 +219,16 @@ pre.shiki .line:empty::before { content: " "; }
 
 .snav .aa-seg-btn { height: 32px; border-radius: 9px; text-decoration: none; white-space: nowrap; }
 .snav-sep { width: 1px; align-self: stretch; margin: 6px 4px; background: var(--line); }
-/* on desktop the sections just sit in the bar */
+/* on desktop the sections just sit in the bar, compact (learn) only shows the one you're in */
 .snav-track { display: contents; }
+.snav-compact .snav-track .aa-seg-btn:not(.is-selected) { display: none; }
+.snav-compact .snav-track .aa-seg-btn.is-selected { background: transparent; box-shadow: none; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; }
 /* phones: a strip with the current section in the middle and the neighbours fading off the edges */
 @media (max-width: 720px) {
   .snav-track { position: relative; display: flex; gap: 2px; width: 172px; padding: 0 86px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); }
   .snav-track::-webkit-scrollbar { display: none; }
-  .snav-track .aa-seg-btn { flex: 0 0 auto; scroll-snap-align: center; }
+  .snav-track .aa-seg-btn, .snav-compact .snav-track .aa-seg-btn:not(.is-selected) { display: inline-flex; flex: 0 0 auto; scroll-snap-align: center; }
   .snav-track .aa-seg-btn.is-selected { background: transparent; box-shadow: none; color: var(--text-strong); font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .snav, .snav.is-hidden { transition: opacity 120ms linear; filter: none; } }
@@ -350,8 +352,6 @@ pre.shiki .line:empty::before { content: " "; }
 .snav-top { gap: 6px; padding: 0 10px; min-width: 32px; justify-content: center; border: 0; cursor: pointer; font: 500 13px/18px var(--font-sans); color: var(--text-default); }
 .snav-top:hover { background: var(--tint); color: var(--text-strong); }
 .snav-top .aa-icon { font-size: 18px; color: var(--text-brand); }
-.snav-top .snav-sep { margin: 8px 4px; }
-.snav-here { padding-right: 4px; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; color: var(--text-subtle); font-weight: 400; }
 
 /* code blocks: copy, and run in the playground for scripts */
 .md-code { position: relative; }

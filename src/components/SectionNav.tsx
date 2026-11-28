@@ -6,10 +6,14 @@ export interface NavSection { id: string; label: string }
 /**
  * The floating bar at the bottom. Blurs in once the first section's on screen and tracks where you are.
  * On phones the sections turn into a strip that keeps the current one in the middle, with the
- * neighbours fading off the edges. Swipe it or tap a neighbour to jump there.
+ * neighbours fading off the edges. Swipe it or tap a neighbour to jump there. `compact` only
+ * shows the current section on desktop too (learn, where the toc is already down the side).
  */
-export function SectionNav(props: { sections: NavSection[] }) {
-  const { active, past } = useScrollSpy(props.sections.map((s) => s.id));
+export function SectionNav(props: { sections: NavSection[]; compact?: boolean; shown?: () => boolean }) {
+  const spy = useScrollSpy(props.sections.map((s) => s.id));
+  const active = spy.active;
+  // learn decides for itself when the bar shows up
+  const past = () => (props.shown ? props.shown() : spy.past());
   let track!: HTMLDivElement;
   let auto = false;                 // the strip's being moved by us, not a swipe
   let target: string | null = null; // a section we're gliding to, don't chase the ones on the way
@@ -37,11 +41,18 @@ export function SectionNav(props: { sections: NavSection[] }) {
     glideToId(id);
   };
 
+  let late = 0;
   createEffect(on([active, past], ([id, shown]) => {
-    if (target && performance.now() < targetUntil && id !== target) return;
+    clearTimeout(late);
+    if (target && performance.now() < targetUntil && id !== target) {
+      // the page can stop short of the target (the last sections near the bottom), so catch up after
+      late = window.setTimeout(() => { target = null; center(active()); }, targetUntil - performance.now());
+      return;
+    }
     target = null;
     center(id, !!shown);
   }));
+  onCleanup(() => clearTimeout(late));
 
   // a swipe that stops on another section goes there
   const settled = () => {
@@ -62,7 +73,7 @@ export function SectionNav(props: { sections: NavSection[] }) {
   onCleanup(() => { window.removeEventListener("resize", onResize); clearTimeout(settle); });
 
   return (
-    <div class="snav" classList={{ "is-hidden": !past() }} aria-hidden={!past()}>
+    <div class="snav" classList={{ "is-hidden": !past(), "snav-compact": props.compact }} aria-hidden={!past()}>
       <nav aria-label="Jump to section" class="aa-scroll">
         <button type="button" class="aa-sl aa-seg-btn snav-top" aria-label="Back to top" title="Back to top" tabindex={past() ? 0 : -1} onClick={() => glide(0)}>
           <span class="aa-icon" aria-hidden="true">arrow_upward</span>
