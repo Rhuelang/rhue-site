@@ -5,6 +5,7 @@
 import { createStore, produce, unwrap } from "solid-js/store";
 import type { Bp, Settings } from "./runner";
 import { DEFAULT_EXAMPLE, type Example } from "./examples";
+import { squash, unsquash } from "../lib/squash";
 
 export const MAIN = "main.rhue";
 
@@ -212,21 +213,6 @@ export function removeBreakpoint(path: string, line: number) {
 // the files and settings, deflated and base64url'd into #code=
 
 type Shared = Pick<Workspace, "files" | "settings" | "breakpoints"> & { active?: string };
-
-async function squash(text: string) {
-  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream("deflate-raw"));
-  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
-  let bin = "";
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-async function unsquash(code: string) {
-  const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
-  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-  return new Response(stream).text();
-}
 
 export async function shareLink() {
   const shared: Shared = { files: unwrap(ws.files), settings: unwrap(ws.settings), breakpoints: unwrap(ws.breakpoints), active: ws.active };

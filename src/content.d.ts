@@ -14,3 +14,7 @@ declare module "virtual:rhue-content/changelog" {
   const changelog: Content["changelog"];
   export default changelog;
 }
+declare module "virtual:rhue-content/learn" {
+  const learn: Content["learn"];
+  export default learn;
+}

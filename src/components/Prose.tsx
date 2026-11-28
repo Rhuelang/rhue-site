@@ -1,6 +1,7 @@
 import { createEffect, on, onMount } from "solid-js";
 import { useNavigate } from "@solidjs/router";
 import { glideToId, theme } from "../lib/site";
+import { playgroundLink } from "../lib/squash";
 
 /**
  * Markdown the content plugin already rendered at build time. It's our own repo's
@@ -13,6 +14,8 @@ export function Prose(props: { html: string; class?: string }) {
   let el!: HTMLDivElement;
 
   const onClick = (e: MouseEvent) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(".md-code-act");
+    if (btn) return codeAction(btn, navigate);
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = (e.target as HTMLElement).closest("a");
     const href = a?.getAttribute("href");
@@ -28,9 +31,46 @@ export function Prose(props: { html: string; class?: string }) {
   // redraw when the html or the theme changes, the colours are baked into the svg
   onMount(() => {
     createEffect(on([() => props.html, theme], () => drawCharts(el)));
+    createEffect(on(() => props.html, () => addCodeTools(el)));
   });
 
   return <div ref={el} class={"prose " + (props.class ?? "")} innerHTML={props.html} onClick={onClick} />;
+}
+
+// ─ Code Blocks ───────────────────────────────────────────────────────────────
+// copy on every block, and scripts get "open in the playground" like luau.org's
+
+function addCodeTools(root: HTMLElement) {
+  for (const block of root.querySelectorAll<HTMLElement>(".md-code")) {
+    if (block.querySelector(".md-code-tools")) continue;
+    const tools = document.createElement("div");
+    tools.className = "md-code-tools";
+    const act = (name: string, icon: string, label: string) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "md-code-act";
+      b.dataset.act = name;
+      b.title = label;
+      b.setAttribute("aria-label", label);
+      b.innerHTML = `<span class="aa-icon" aria-hidden="true">${icon}</span>`;
+      tools.append(b);
+    };
+    act("copy", "content_copy", "Copy");
+    if (block.dataset.lang === "luau") act("play", "play_arrow", "Open in the playground");
+    block.prepend(tools);
+  }
+}
+
+async function codeAction(btn: HTMLButtonElement, navigate: (to: string) => void) {
+  const code = btn.closest(".md-code")?.querySelector("pre")?.textContent ?? "";
+  if (btn.dataset.act === "copy") {
+    try { await navigator.clipboard.writeText(code); } catch { /* no clipboard, nothing to do */ }
+    const icon = btn.querySelector(".aa-icon")!;
+    icon.textContent = "check";
+    setTimeout(() => (icon.textContent = "content_copy"), 1500);
+  } else if (btn.dataset.act === "play") {
+    navigate(await playgroundLink(code.replace(/\n$/, "") + "\n"));
+  }
 }
 
 // ─ Mermaid ───────────────────────────────────────────────────────────────────

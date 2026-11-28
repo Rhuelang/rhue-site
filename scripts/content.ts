@@ -16,6 +16,8 @@ import type { Plugin, ViteDevServer } from "vite";
 const ROOT = resolve(import.meta.dirname, "..");
 const CONTENT = join(ROOT, "content");
 const SAMPLES = join(ROOT, "src", "samples");
+// learn pages the site writes itself (the introduction), next to the ones from rhue's docs/
+const SITE_LEARN = join(ROOT, "src", "learn");
 
 const VIRTUAL = "virtual:rhue-content";
 
@@ -69,7 +71,9 @@ function makeMarked(hl: Highlighter) {
         if ((lang ?? "").toLowerCase() === "mermaid") {
           return `<div class="md-mermaid aa-scroll" data-src="${escapeHtml(text)}"><pre>${escapeHtml(text)}</pre></div>\n`;
         }
-        return `<div class="md-code aa-scroll">${highlight(hl, text, lang)}</div>\n`;
+        // the language rides along so the page can offer "open in playground" on scripts
+        const l = LANG_ALIAS[(lang ?? "").toLowerCase()] ?? "text";
+        return `<div class="md-code aa-scroll" data-lang="${l}">${highlight(hl, text, lang)}</div>\n`;
       },
       heading({ tokens, depth }: Tokens.Heading) {
         const inner = this.parser.parseInline(tokens);
@@ -80,7 +84,7 @@ function makeMarked(hl: Highlighter) {
         const inner = this.parser.parseInline(tokens);
         const ext = /^https?:\/\//.test(href);
         // repo-relative links (docs/DESIGN.md, CHANGELOG.md) go to the matching page
-        const mapped = REPO_LINKS[href] ?? href;
+        const mapped = mapLink(href);
         const t = title ? ` title="${title}"` : "";
         return `<a href="${mapped}"${t}${ext ? ' rel="noopener"' : ""}>${inner}</a>`;
       },
@@ -94,6 +98,14 @@ const REPO_LINKS: Record<string, string> = {
   "DESIGN.md": "/design",
   "CHANGELOG.md": "/changelog",
 };
+
+// docs that point at each other (embedding.md#definitions-files) go to their learn page
+function mapLink(href: string) {
+  if (REPO_LINKS[href]) return REPO_LINKS[href];
+  const m = /^(?:docs\/)?([a-z-]+)\.md(#.*)?$/.exec(href);
+  if (m && LEARN_DOCS.includes(m[1])) return `/learn/${m[1]}${m[2] ?? ""}`;
+  return href;
+}
 
 // lists where every item opens with **Label** become titled cards, and ✅ lists become milestone lists.
 // done on the html so marked's own list rendering stays untouched
@@ -160,9 +172,15 @@ const reqStr = (o: Record<string, unknown>, k: string, file: string) => {
 // ─ Design Notes ──────────────────────────────────────────────────────────────
 
 function loadDesign(md: Marked) {
-  const src = read("DESIGN.md");
+  const doc = loadDoc(md, read("DESIGN.md"), "Design notes");
+  const decisions = (doc.html.match(/class="md-def"/g) ?? []).length;
+  return { ...doc, decisions };
+}
+
+/** A markdown page: its h1 and first paragraph pulled out for the page header, an h2 table of contents. */
+function loadDoc(md: Marked, src: string, fallbackTitle: string) {
   const tokens = md.lexer(src);
-  let title = "Design notes";
+  let title = fallbackTitle;
   let intro = "";
   // pull the h1 and the paragraph under it out, the page has its own header for those
   const h1 = tokens.findIndex((t) => t.type === "heading" && (t as Tokens.Heading).depth === 1);
@@ -179,8 +197,66 @@ function loadDesign(md: Marked) {
     .filter((t): t is Tokens.Heading => t.type === "heading" && t.depth === 2)
     .map((t) => ({ id: slug(md.parseInline(t.text) as string), text: plain(md.parseInline(t.text) as string) }));
   const html = decorate(md.parser(tokens));
-  const decisions = (html.match(/class="md-def"/g) ?? []).length;
-  return { title, intro, toc, html, decisions };
+  return { title, intro, toc, html };
+}
+
+// ─ Learn ─────────────────────────────────────────────────────────────────────
+
+// laid out like luau.org's docs: groups down the side, one doc per page. a page
+// is markdown (from rhue's docs/, or src/learn/ for the site's own), anything
+// else in the list is a link somewhere else on the site or off it
+type LearnItem = { slug: string; from: "docs" | "site" } | { href: string; title: string; external?: boolean };
+
+export const LEARN: { label: string; items: LearnItem[] }[] = [
+  {
+    label: "Getting Started",
+    items: [
+      { slug: "introduction", from: "site" },
+      { slug: "language", from: "docs" },
+      { slug: "tooling", from: "docs" },
+    ],
+  },
+  {
+    label: "Embedding in Rust",
+    items: [
+      { slug: "embedding", from: "docs" },
+      { slug: "class-model", from: "docs" },
+      { slug: "migrating", from: "docs" },
+    ],
+  },
+  {
+    label: "Reference",
+    items: [
+      { href: "https://docs.rs/rhue", title: "Rust API on docs.rs", external: true },
+      { href: "/design", title: "Design notes" },
+      { href: "/changelog", title: "Changelog" },
+      { href: "/playground", title: "Playground" },
+    ],
+  },
+];
+
+export interface LearnPage { kind: "page"; slug: string; title: string; intro: string; toc: { id: string; text: string }[]; html: string; source: string }
+export interface LearnLink { kind: "link"; href: string; title: string; external: boolean }
+export interface LearnGroup { label: string; items: (LearnPage | LearnLink)[] }
+
+const LEARN_DOCS = LEARN.flatMap((g) => g.items.flatMap((i) => ("slug" in i ? [i.slug] : [])));
+
+function loadLearn(md: Marked): LearnGroup[] {
+  return LEARN.map((g) => ({
+    label: g.label,
+    items: g.items.flatMap((i): (LearnPage | LearnLink)[] => {
+      if (!("slug" in i)) return [{ kind: "link", href: i.href, title: i.title, external: i.external ?? false }];
+      const path = i.from === "site" ? join(SITE_LEARN, `${i.slug}.md`) : join(CONTENT, "learn", `${i.slug}.md`);
+      if (!existsSync(path)) return [];
+      return [{
+        kind: "page",
+        slug: i.slug,
+        ...loadDoc(md, readFileSync(path, "utf8"), i.slug),
+        // where its source lives: rhue's docs/, or this repo for the site's own
+        source: i.from === "site" ? `https://github.com/rhuelang/rhue-site/blob/main/src/learn/${i.slug}.md` : `docs/${i.slug}.md`,
+      }];
+    }),
+  })).filter((g) => g.items.length);
 }
 
 // ─ Changelog ─────────────────────────────────────────────────────────────────
@@ -350,6 +426,7 @@ export async function buildContent() {
   return {
     meta: { ...meta, milestone: changelog.entries[0]?.tag ?? null },
     design: loadDesign(md),
+    learn: loadLearn(md),
     changelog,
     next: loadNext(md),
     bench: loadBench(),
@@ -366,10 +443,12 @@ export type RhueContent = Awaited<ReturnType<typeof buildContent>>;
 //   virtual:rhue-content            meta, roadmap, bench, samples, changelog summaries
 //   virtual:rhue-content/design     the design notes
 //   virtual:rhue-content/changelog  full changelog entries
-const MODULES = [VIRTUAL, VIRTUAL + "/design", VIRTUAL + "/changelog"];
+//   virtual:rhue-content/learn      the learn pages
+const MODULES = [VIRTUAL, VIRTUAL + "/design", VIRTUAL + "/changelog", VIRTUAL + "/learn"];
 
 function pick(c: RhueContent, id: string) {
   if (id.endsWith("/design")) return c.design;
+  if (id.endsWith("/learn")) return c.learn;
   if (id.endsWith("/changelog")) return { intro: c.changelog.intro, source: c.changelog.source, entries: c.changelog.entries };
   return {
     meta: c.meta,
@@ -394,9 +473,9 @@ export function rhueContent(): Plugin {
     },
     configureServer(server: ViteDevServer) {
       // edit content/ or a sample, page reloads with it
-      server.watcher.add([CONTENT, SAMPLES]);
+      server.watcher.add([CONTENT, SAMPLES, SITE_LEARN]);
       const reload = (file: string) => {
-        if (!file.startsWith(CONTENT) && !file.startsWith(SAMPLES)) return;
+        if (![CONTENT, SAMPLES, SITE_LEARN].some((d) => file.startsWith(d))) return;
         cached = null;
         for (const id of MODULES) {
           const mod = server.moduleGraph.getModuleById("\0" + id);

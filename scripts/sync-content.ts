@@ -131,6 +131,11 @@ await take("assets/Icon.svg", join(BRAND, "icon.svg"));
 // the favicon is the file icon, the gear with the dot, so it reads at 16px
 const fileIcon = await take("assets/FileIcon.svg", join(BRAND, "file-icon.svg"));
 if (fileIcon) put(join(ROOT, "public", "favicon.svg"), fileIcon);
+
+// the learn pages, straight out of docs/
+for (const doc of ["language", "tooling", "embedding", "class-model", "migrating"]) {
+  await take(`docs/${doc}.md`, join(CONTENT, "learn", `${doc}.md`));
+}
 void logo;
 
 // version from the workspace Cargo.toml, commit for the footer

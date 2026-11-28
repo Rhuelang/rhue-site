@@ -44,7 +44,9 @@ export function glide(to: number) {
 export function glideToId(id: string) {
   const el = document.getElementById(id);
   if (!el) return false;
-  glide(el.getBoundingClientRect().top + window.scrollY - 24);
+  // scroll-margin-top wins when it's set, so pinned bars (learn on phones) don't cover the heading
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 24;
+  glide(el.getBoundingClientRect().top + window.scrollY - margin);
   history.replaceState(history.state, "", "#" + id);
   return true;
 }

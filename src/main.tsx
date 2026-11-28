@@ -10,6 +10,7 @@ import "./styles/site.css";
 // design notes are the heavy one, load pages when visited
 const Design = lazy(() => import("./pages/Design"));
 const Changelog = lazy(() => import("./pages/Changelog"));
+const Learn = lazy(() => import("./pages/Learn"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 // monaco and the wasm only load for this one
 const Playground = lazy(() => import("./playground/Playground"));
@@ -18,6 +19,7 @@ render(
   () => (
     <Router root={Layout}>
       <Route path="/" component={Home} />
+      <Route path="/learn/:slug?" component={Learn} />
       <Route path="/design" component={Design} />
       <Route path="/changelog/:slug?" component={Changelog} />
       <Route path="/playground" component={Playground} />

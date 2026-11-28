@@ -87,6 +87,7 @@ export default function Home() {
             </p>
             <div class="hero-actions">
               <LinkButton href="#quick-start" variant="primary" size="l" icon="bolt" onClick={(e) => { if (glideToId("quick-start")) e.preventDefault(); }}>Get started</LinkButton>
+              <LinkButton href="/learn" size="l" icon="school">Learn</LinkButton>
               <LinkButton href="/design" variant="ghost" size="l">Design notes</LinkButton>
             </div>
             {/* where the code and the crate live, kept apart from the site's own pages */}

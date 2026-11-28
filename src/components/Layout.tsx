@@ -18,6 +18,7 @@ export function SiteHeader() {
         </A>
         <nav class="site-nav" aria-label="Site">
           <A href="/" end activeClass="active">Home</A>
+          <A href="/learn" activeClass="active">Learn</A>
           <A href="/design" activeClass="active">Design notes</A>
           <A href="/changelog" activeClass="active">Changelog</A>
           <A href="/playground" activeClass="active">Playground</A>
@@ -46,6 +47,7 @@ export function SiteFooter() {
           </Show>
         </span>
         <nav aria-label="Project links">
+          <A href="/learn">Learn</A>
           <A href="/playground">Playground</A>
           <A href="/design">Design notes</A>
           <A href="/changelog">Changelog</A>
