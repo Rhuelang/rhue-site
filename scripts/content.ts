@@ -338,7 +338,18 @@ export interface Entry {
   date?: string;
   summary: string;
   html: string;
+  /** its own section headings, for "on this page" */
+  toc: { id: string; text: string }[];
+  /** where it lives in the rhue repo */
+  file: string;
+  /** a release (1.0.0) or one of the milestones before them (M5) */
+  kind: "release" | "milestone";
 }
+
+function headingsOf(html: string) {
+  return [...html.matchAll(/<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/g)].map((m) => ({ id: m[2], text: plain(m[3]).replace(/^#/, "").trim() }));
+}
+const kindOf = (tag: string) => (/^M\d+$/i.test(tag) ? "milestone" as const : "release" as const);
 
 function summaryOf(html: string) {
   const li = /<li[^>]*>([\s\S]*?)<\/li>/.exec(html)?.[1] ?? /<p>([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "";
@@ -359,14 +370,18 @@ function loadChangelogFolder(md: Marked) {
     if (!has("changelog/" + name)) throw new ContentError(file, `entry ${i}: changelog/${name} doesn't exist`);
     const html = decorate(md.parse(read("changelog/" + name)) as string);
     const base = name.replace(/\.md$/, "");
+    const tag = optStr(raw, "tag", file) ?? base.toUpperCase();
     return {
       slug: slug(base),
-      tag: optStr(raw, "tag", file) ?? base.toUpperCase(),
+      tag,
       title: optStr(raw, "title", file) ?? base,
       version: optStr(raw, "version", file),
       date: optStr(raw, "date", file),
       summary: optStr(raw, "summary", file) ?? summaryOf(html),
       html,
+      toc: headingsOf(html),
+      file: `changelog/${name}`,
+      kind: kindOf(tag),
     };
   });
   return { source: "folder" as const, intro: "", entries };
@@ -376,7 +391,7 @@ function loadChangelogFolder(md: Marked) {
 function loadChangelogFile(md: Marked) {
   const tokens = md.lexer(read("CHANGELOG.md"));
   const intro: Token[] = [];
-  const entries: { meta: Omit<Entry, "html" | "summary">; tokens: Token[] }[] = [];
+  const entries: { meta: Omit<Entry, "html" | "summary" | "toc" | "file" | "kind">; tokens: Token[] }[] = [];
   let version: string | undefined;
   let date: string | undefined;
   let seenVersion = false;
@@ -413,7 +428,7 @@ function loadChangelogFile(md: Marked) {
     intro: render(intro),
     entries: entries.map((e) => {
       const html = render(e.tokens);
-      return { ...e.meta, html, summary: summaryOf(html) } satisfies Entry;
+      return { ...e.meta, html, summary: summaryOf(html), toc: headingsOf(html), file: "CHANGELOG.md", kind: kindOf(e.meta.tag) } satisfies Entry;
     }),
   };
 }
@@ -524,7 +539,7 @@ function pick(c: RhueContent, id: string) {
     next: c.next,
     bench: c.bench,
     samples: c.samples,
-    changelog: { source: c.changelog.source, entries: c.changelog.entries.map(({ html: _, ...e }) => e) },
+    changelog: { source: c.changelog.source, entries: c.changelog.entries.map(({ html: _, toc: _t, ...e }) => e) },
   };
 }
 

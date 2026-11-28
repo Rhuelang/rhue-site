@@ -2,7 +2,7 @@ type Content = import("../scripts/content").RhueContent;
 
 declare module "virtual:rhue-content" {
   const content: Pick<Content, "meta" | "next" | "bench" | "samples"> & {
-    changelog: { source: Content["changelog"]["source"]; entries: Omit<Content["changelog"]["entries"][number], "html">[] };
+    changelog: { source: Content["changelog"]["source"]; entries: Omit<Content["changelog"]["entries"][number], "html" | "toc">[] };
   };
   export default content;
 }

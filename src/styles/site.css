@@ -295,19 +295,6 @@ pre.shiki .line:empty::before { content: " "; }
 .pill-join > .aa-pill:not(:first-child) { border-radius: 0 var(--radius-full) var(--radius-full) 0; border-left: 0; }
 .doc-body { padding: var(--space-6) 0 96px; }
 
-.split { display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: flex-start; padding: var(--space-6) 0 96px; }
-.split-side { flex: 1 1 240px; max-width: 300px; min-width: 0; padding: 6px; max-height: calc(100vh - 48px); position: sticky; top: 24px; }
-.split-main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-5); }
-@media (max-width: 860px) { .split-side { position: static; max-width: none; max-height: 320px; } }
-
-.entry-link { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--radius-lg); text-decoration: none; color: inherit; }
-.entry-link:hover { background: var(--tint); color: inherit; }
-.entry-link.active { background: var(--brand-tint); }
-.entry-meta { display: flex; align-items: center; gap: var(--space-2); font-size: 12px; line-height: 16px; color: var(--text-subtle); }
-.entry-tag { font: 500 12px/16px var(--font-mono); color: var(--text-brand); }
-.entry-title { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--text-strong); }
-
-.pager { display: flex; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--hairline); }
 
 .empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); padding: 96px var(--space-6); text-align: center; }
 .lead code { font-size: 0.88em; padding: 1px 5px; border-radius: var(--radius-sm); background: var(--fill); color: var(--text-strong); }
@@ -358,6 +345,11 @@ pre.shiki .line:empty::before { content: " "; }
 .docs-toc a:hover { color: var(--text-strong); }
 .docs-toc a.active { border-left-color: var(--text-brand); color: var(--text-brand); font-weight: 500; }
 .docs-toc a.is-sub { padding-left: 22px; font-size: 12px; line-height: 16px; }
+
+/* changelog sidebar: the tag in mono, then the title */
+.changelog-link { justify-content: flex-start; align-items: baseline; gap: 8px; }
+.changelog-tag { flex: 0 0 44px; font: 500 12px/18px var(--font-mono); color: var(--text-brand); }
+.changelog-link.active .changelog-tag { color: inherit; }
 
 /* design notes: the key decisions grouped under a heading per milestone, each one its own short block */
 .design-prose .md-decisions { display: flex; flex-direction: column; gap: var(--space-8); }
